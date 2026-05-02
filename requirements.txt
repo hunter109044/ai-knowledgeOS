@@ -1,0 +1,48 @@
+# ============================================================
+# KnowledgeOS 后端依赖
+# 安装方式：pip install -r requirements.txt
+# ============================================================
+
+# ---------- Web 框架 ----------
+fastapi==0.115.0          # 核心 Web 框架，自动生成 API 文档
+uvicorn[standard]==0.30.6  # ASGI 服务器（运行 FastAPI）
+python-multipart==0.0.9   # 支持文件上传（FormData）
+
+# ---------- 数据验证 ----------
+pydantic==2.8.2            # 请求/响应数据校验（FastAPI 内置依赖）
+pydantic-settings==2.4.0  # 从 .env 文件读取配置
+
+# ---------- 数据库 ----------
+sqlalchemy==2.0.32         # ORM，操作数据库（默认 SQLite，可换 PostgreSQL）
+aiosqlite==0.20.0          # SQLite 的异步驱动
+
+# ---------- 向量数据库 ----------
+chromadb==0.5.5            # 本地向量数据库，存储文档 embedding
+
+# ---------- AI / LLM ----------
+ollama==0.3.3              # 连接本地 Ollama 模型
+openai==1.44.0             # OpenAI / 兼容 API（通义、DeepSeek 等都支持）
+anthropic==0.34.2          # Anthropic Claude API
+litellm==1.44.0            # 统一代理层，一套代码调所有大模型
+
+# ---------- 文档解析 ----------
+pypdf2==3.0.1              # 解析 PDF
+python-docx==1.1.2         # 解析 Word (.docx)
+markdown==3.6              # 解析 Markdown
+beautifulsoup4==4.12.3     # 解析 HTML
+
+# ---------- 文本处理 ----------
+langchain==0.2.16          # 文档切片、向量化流程（可选，也可自己写）
+langchain-community==0.2.16
+
+# ---------- 异步任务 ----------
+celery==5.4.0              # 后台异步任务队列（处理大文件）
+redis==5.0.8               # Celery 的消息中间件（需本地运行 Redis）
+
+# ---------- 工具 ----------
+python-jose==3.3.0         # JWT 鉴权
+passlib[bcrypt]==1.7.4     # 密码加密
+python-dotenv==1.0.1       # 读取 .env 文件
+loguru==0.7.2              # 更好用的日志库
+httpx==0.27.2              # 异步 HTTP 客户端
+aiofiles==24.1.0           # 异步文件读写

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KnowledgeOS · API 对接文档</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07090E; --surf:#0D0F17; --raised:#131720; --hover:#191D2C;
+  --border:#242838; --border-s:#1A1E2C;
+  --t1:#E3E5EF; --t2:#7B7E92; --tm:#484C62;
+  --accent:#E8A84B; --accent-d:rgba(232,168,75,.13);
+  --green:#3DBA74; --green-d:rgba(61,186,116,.12);
+  --blue:#4A9EFF;  --blue-d:rgba(74,158,255,.12);
+  --red:#E05858;   --red-d:rgba(224,88,88,.12);
+  --purple:#9B7EE8;--purple-d:rgba(155,126,232,.12);
+  --fn:'DM Sans',sans-serif; --fd:'Syne',sans-serif; --fm:'JetBrains Mono',monospace;
+  --r:8px; --tr:160ms ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--t1);font-family:var(--fn);font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body{display:flex}
+
+/* ── 侧边导航 ── */
+nav{width:220px;min-height:100vh;background:var(--surf);border-right:1px solid var(--border);padding:20px 12px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.nav-logo{font-family:var(--fd);font-size:16px;font-weight:700;color:var(--t1);padding:0 8px 16px;border-bottom:1px solid var(--border-s);margin-bottom:12px}
+.nav-logo span{color:var(--accent)}
+.nav-sec{font-size:10px;font-weight:500;color:var(--tm);text-transform:uppercase;letter-spacing:.8px;padding:10px 8px 4px}
+a.nav-a{display:block;padding:6px 10px;border-radius:6px;color:var(--t2);font-size:13px;text-decoration:none;transition:all var(--tr)}
+a.nav-a:hover{background:var(--hover);color:var(--t1)}
+a.nav-a.active{background:var(--accent-d);color:var(--accent)}
+
+/* ── 主体 ── */
+main{flex:1;max-width:900px;padding:36px 40px 80px;margin:0 auto}
+
+h1{font-family:var(--fd);font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+h1 em{color:var(--accent);font-style:normal}
+.subtitle{color:var(--t2);font-size:14px;margin-bottom:40px}
+
+h2{font-family:var(--fd);font-size:17px;font-weight:700;color:var(--t1);margin:36px 0 14px;padding-top:16px;border-top:1px solid var(--border-s)}
+h2:first-of-type{border-top:none}
+h3{font-size:13px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.7px;margin:22px 0 10px}
+
+/* ── 接口卡片 ── */
+.api-card{background:var(--surf);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.api-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none;transition:background var(--tr)}
+.api-head:hover{background:var(--hover)}
+.method{font-family:var(--fm);font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;flex-shrink:0}
+.GET   {background:var(--green-d);color:var(--green)}
+.POST  {background:var(--blue-d); color:var(--blue)}
+.DELETE{background:var(--red-d);  color:var(--red)}
+.PUT   {background:var(--purple-d);color:var(--purple)}
+.api-path{font-family:var(--fm);font-size:13px;color:var(--t1)}
+.api-desc{font-size:12.5px;color:var(--t2);margin-left:auto}
+.api-body{border-top:1px solid var(--border-s);padding:16px;display:none}
+.api-body.open{display:block}
+
+/* ── 代码块 ── */
+pre{background:var(--raised);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;font-family:var(--fm);font-size:12.5px;line-height:1.75;overflow-x:auto;tab-size:2;color:var(--t1);margin:8px 0}
+.comment{color:var(--tm)}
+.key    {color:var(--blue)}
+.str    {color:var(--green)}
+.num    {color:var(--accent)}
+.kw     {color:var(--purple)}
+
+/* ── 字段表格 ── */
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+th{text-align:left;padding:7px 12px;background:var(--raised);color:var(--t2);font-weight:500;border-bottom:1px solid var(--border)}
+td{padding:8px 12px;border-bottom:1px solid var(--border-s);vertical-align:top}
+tr:last-child td{border-bottom:none}
+code{font-family:var(--fm);font-size:11.5px;background:var(--raised);border:1px solid var(--border);border-radius:3px;padding:1px 5px;color:var(--blue)}
+
+/* ── badge ── */
+.badge{display:inline-block;font-family:var(--fm);font-size:10.5px;padding:2px 7px;border-radius:4px;font-weight:500}
+.req{background:var(--red-d);color:var(--red)}
+.opt{background:var(--hover);color:var(--tm)}
+.sse{background:var(--purple-d);color:var(--purple)}
+
+/* ── 标注块 ── */
+.note{background:var(--accent-d);border:1px solid rgba(232,168,75,.3);border-radius:var(--r);padding:12px 16px;font-size:13px;color:var(--t1);margin:12px 0;line-height:1.7}
+.note strong{color:var(--accent)}
+.info{background:var(--blue-d);border:1px solid rgba(74,158,255,.25);border-radius:var(--r);padding:12px 16px;font-size:13px;margin:12px 0;line-height:1.7}
+
+/* ── 分段标签 ── */
+.tab-row{display:flex;gap:6px;margin-bottom:8px}
+.tab{padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid var(--border);color:var(--t2);transition:all var(--tr)}
+.tab.on{background:var(--accent-d);border-color:var(--accent);color:var(--accent)}
+
+/* ── 总览流程 ── */
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0;padding:14px 16px;background:var(--surf);border:1px solid var(--border);border-radius:var(--r)}
+.flow-step{background:var(--raised);border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:12.5px;color:var(--t1)}
+.flow-arrow{color:var(--accent);font-size:16px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Knowledge<span>OS</span></div>
+  <div class="nav-sec">快速开始</div>
+  <a class="nav-a" href="#overview">架构总览</a>
+  <a class="nav-a" href="#base">基础规范</a>
+  <div class="nav-sec">接口详情</div>
+  <a class="nav-a" href="#chat">💬 对话</a>
+  <a class="nav-a" href="#documents">📄 文档管理</a>
+  <a class="nav-a" href="#kb">🗂️ 知识库</a>
+  <a class="nav-a" href="#config">⚙️ 系统配置</a>
+  <div class="nav-sec">前端对接</div>
+  <a class="nav-a" href="#frontend-guide">改造指南</a>
+  <a class="nav-a" href="#sse-guide">SSE 流式接入</a>
+  <a class="nav-a" href="#error">错误处理</a>
+</nav>
+
+<main>
+  <h1>KnowledgeOS <em>API 文档</em></h1>
+  <div class="subtitle">后端地址：<code>http://localhost:8000</code> · 在线调试：<code>/docs</code> · 版本 v0.1</div>
+
+  <!-- ═══════════════════════════════════ 架构总览 ═══════════════════════════════════ -->
+  <h2 id="overview">⚡ 架构总览 · 请求生命周期</h2>
+
+  <div class="flow">
+    <div class="flow-step">①&nbsp;前端 fetch()</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">② FastAPI 路由</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">③ RAG 检索向量库</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">④ LLM 推理（本地/API）</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">⑤ SSE 逐 token 返回</div>
+  </div>
+
+  <div class="note">
+    <strong>★ 最重要的一件事：</strong>
+    前端 <code>index.html</code> 里所有标有 <strong>★ 后端对接</strong> 注释的地方，都对应下面某一个接口。
+    改造步骤：找到注释 → 查对应接口 → 把 mock 代码替换成 fetch() 调用。
+  </div>
+
+  <!-- ═══════════════════════════════════ 基础规范 ═══════════════════════════════════ -->
+  <h2 id="base">📐 基础规范</h2>
+
+  <h3>响应格式（所有接口统一）</h3>
+  <pre><span class="comment">// 所有接口都返回这个结构，code=0 表示成功，非 0 表示失败</span>
+{
+  <span class="key">"code"</span>: <span class="num">0</span>,          <span class="comment">// 0=成功  1=参数错误  5=服务器错误</span>
+  <span class="key">"msg"</span>:  <span class="str">"ok"</span>,       <span class="comment">// 成功时 "ok"，失败时是错误原因</span>
+  <span class="key">"data"</span>: { ... }   <span class="comment">// 实际返回的数据</span>
+}</pre>
+
+  <h3>请求头</h3>
+  <table>
+    <tr><th>Header</th><th>值</th><th>说明</th></tr>
+    <tr><td><code>Content-Type</code></td><td><code>application/json</code></td><td>JSON 请求必须带（文件上传不要带，让浏览器自动设置）</td></tr>
+    <tr><td><code>Authorization</code></td><td><code>Bearer &lt;token&gt;</code></td><td>鉴权（后续版本加入，现在可以先不传）</td></tr>
+  </table>
+
+  <!-- ═══════════════════════════════════ 对话接口 ═══════════════════════════════════ -->
+  <h2 id="chat">💬 对话接口</h2>
+
+  <!-- SSE 流式 -->
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="api-path">/api/chat/stream</span>
+      <span class="api-desc">🌊 SSE 流式对话（主要用这个）</span>
+    </div>
+    <div class="api-body open">
+      <div class="note">
+        <strong>这是最核心的接口。</strong>
+        前端 <code>index.html</code> 里的 <code>mockReply()</code> 函数要整个替换成调用这个接口。
+        它使用 SSE（Server-Sent Events）协议，后端每生成一个 token 就立刻推给前端。
+      </div>
+
+      <h3>请求体 (JSON)</h3>
+      <table>
+        <tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr>
+        <tr><td><code>message</code></td><td>string</td><td><span class="badge req">必填</span></td><td>用户的问题</td></tr>
+        <tr><td><code>kb_id</code></td><td>number | null</td><td><span class="badge opt">可选</span></td><td>知识库 ID。传 null 表示不检索，直接问 LLM</td></tr>
+        <tr><td><code>history</code></td><td>Message[]</td><td><span class="badge opt">可选</span></td><td>历史消息数组，保持多轮对话上下文</td></tr>
+        <tr><td><code>stream</code></td><td>boolean</td><td><span class="badge opt">可选</span></td><td>固定传 true（这个接口始终流式）</td></tr>
+      </table>
+
+      <h3>SSE 事件格式（前端接收）</h3>
+      <pre><span class="comment">// 1. token 事件 —— 每生成一个字就来一条</span>
+data: {<span class="key">"type"</span>: <span class="str">"token"</span>, <span class="key">"content"</span>: <span class="str">"你"</span>}
+
+data: {<span class="key">"type"</span>: <span class="str">"token"</span>, <span class="key">"content"</span>: <span class="str">"好"</span>}
+
+<span class="comment">// 2. done 事件 —— 全部生成完毕（含来源）</span>
+data: {
+  <span class="key">"type"</span>: <span class="str">"done"</span>,
+  <span class="key">"sources"</span>: [
+    { <span class="key">"doc_name"</span>: <span class="str">"产品说明书.pdf"</span>, <span class="key">"content"</span>: <span class="str">"..."</span>, <span class="key">"score"</span>: <span class="num">0.92</span> }
+  ],
+  <span class="key">"model"</span>: <span class="str">"qwen2.5:7b"</span>,
+  <span class="key">"mode"</span>: <span class="str">"local"</span>
+}
+
+<span class="comment">// 3. error 事件 —— 出错</span>
+data: {<span class="key">"type"</span>: <span class="str">"error"</span>, <span class="key">"msg"</span>: <span class="str">"模型连接失败"</span>}</pre>
+
+      <h3>前端替换代码（把 index.html 里的 mockReply 换成这个）</h3>
+      <pre><span class="comment">// 把 index.html 里的 mockReply(txt) 函数整个替换成下面这个</span>
+<span class="kw">async function</span> <span class="key">realReply</span>(userText) {
+  <span class="kw">const</span> isLocal = S.aiMode === <span class="str">'local'</span>;
+  <span class="kw">const</span> tagCls  = isLocal ? <span class="str">'local'</span> : <span class="str">'api'</span>;
+  <span class="kw">const</span> now = <span class="kw">new</span> Date().toLocaleTimeString(<span class="str">'zh-CN'</span>, { hour:<span class="str">'2-digit'</span>, minute:<span class="str">'2-digit'</span> });
+
+  <span class="comment">// 插入 AI 气泡（含打字光标）</span>
+  <span class="kw">const</span> list = document.getElementById(<span class="str">'msg-list'</span>);
+  list.insertAdjacentHTML(<span class="str">'beforeend'</span>, `
+    &lt;div class="msg-wrap assistant" id="ai-bubble-wrap"&gt;
+      &lt;div class="msg-meta"&gt;
+        &lt;span class="model-tag ${tagCls}"&gt;
+          &lt;span class="model-tag-dot"&gt;&lt;/span&gt;${S.model}
+        &lt;/span&gt;
+        &lt;span class="msg-time"&gt;${now}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class="bubble" id="ai-bubble"&gt;&lt;span class="cursor"&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;`);
+  scrollBottom();
+
+  <span class="kw">let</span> fullText = <span class="str">''</span>;
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">'/api/chat/stream'</span>, {
+      method: <span class="str">'POST'</span>,
+      headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+      body: JSON.stringify({
+        message: userText,
+        kb_id:   currentKbId,    <span class="comment">// 你需要维护这个变量，存当前知识库 ID</span>
+        history: chatHistory,    <span class="comment">// 历史消息数组（可以先传 []）</span>
+        stream:  <span class="kw">true</span>
+      })
+    });
+
+    <span class="kw">const</span> reader  = response.body.getReader();
+    <span class="kw">const</span> decoder = <span class="kw">new</span> TextDecoder();
+    <span class="kw">const</span> bubble  = document.getElementById(<span class="str">'ai-bubble'</span>);
+
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+      <span class="kw">const</span> { done, value } = <span class="kw">await</span> reader.read();
+      <span class="kw">if</span> (done) <span class="kw">break</span>;
+
+      <span class="kw">const</span> lines = decoder.decode(value).split(<span class="str">'\n'</span>)
+        .filter(l => l.startsWith(<span class="str">'data: '</span>));
+
+      <span class="kw">for</span> (<span class="kw">const</span> line <span class="kw">of</span> lines) {
+        <span class="kw">const</span> data = JSON.parse(line.slice(<span class="num">6</span>));   <span class="comment">// 去掉 "data: " 前缀</span>
+
+        <span class="kw">if</span> (data.type === <span class="str">'token'</span>) {
+          fullText += data.content;
+          bubble.innerHTML = fmtMd(fullText) + <span class="str">'&lt;span class="cursor"&gt;&lt;/span&gt;'</span>;
+          scrollBottom();
+
+        } <span class="kw">else if</span> (data.type === <span class="str">'done'</span>) {
+          bubble.innerHTML = fmtMd(fullText);
+          <span class="comment">// 显示来源（如果有）</span>
+          <span class="kw">if</span> (data.sources?.length) {
+            <span class="kw">const</span> wrap = document.getElementById(<span class="str">'ai-bubble-wrap'</span>);
+            wrap.insertAdjacentHTML(<span class="str">'beforeend'</span>, `
+              &lt;div class="sources"&gt;
+                ${data.sources.map(s => `
+                  &lt;div class="source-chip"&gt;📄 ${s.doc_name}&lt;/div&gt;
+                `).join(<span class="str">''</span>)}
+              &lt;/div&gt;`);
+          }
+          <span class="comment">// 恢复发送按钮</span>
+          S.busy = <span class="kw">false</span>;
+          document.getElementById(<span class="str">'send-btn'</span>).disabled = <span class="kw">false</span>;
+
+        } <span class="kw">else if</span> (data.type === <span class="str">'error'</span>) {
+          bubble.innerHTML = <span class="str">`&lt;span style="color:var(--error)"&gt;⚠️ ${data.msg}&lt;/span&gt;`</span>;
+        }
+      }
+    }
+  } <span class="kw">catch</span>(e) {
+    console.error(<span class="str">'SSE 请求失败'</span>, e);
+    toast(<span class="str">'❌'</span>, <span class="str">'网络错误，请检查后端是否运行'</span>);
+  } <span class="kw">finally</span> {
+    document.getElementById(<span class="str">'ai-bubble-wrap'</span>)?.removeAttribute(<span class="str">'id'</span>);
+    document.getElementById(<span class="str">'ai-bubble'</span>)?.removeAttribute(<span class="str">'id'</span>);
+    S.busy = <span class="kw">false</span>;
+    document.getElementById(<span class="str">'send-btn'</span>).disabled = <span class="kw">false</span>;
+  }
+}</pre>
+    </div>
+  </div>
+
+  <!-- 非流式 -->
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="api-path">/api/chat</span>
+      <span class="api-desc">普通对话（非流式，等待完整响应）</span>
+    </div>
+    <div class="api-body">
+      <h3>请求体（同上，stream 传 false 或不传）</h3>
+      <h3>响应 data</h3>
+      <pre>{ <span class="key">"answer"</span>: <span class="str">"这是回答..."</span>, <span class="key">"sources"</span>: [...], <span class="key">"model"</span>: <span class="str">"qwen2.5:7b"</span>, <span class="key">"mode"</span>: <span class="str">"local"</span> }</pre>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════ 文档管理 ═══════════════════════════════════ -->
+  <h2 id="documents">📄 文档管理接口</h2>
+
+  <!-- 上传 -->
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="api-path">/api/documents/upload</span>
+      <span class="api-desc">上传文档（支持批量）</span>
+    </div>
+    <div class="api-body open">
+      <div class="note"><strong>前端对应位置：</strong><code>index.html</code> 的 <code>processFiles()</code> 函数</div>
+
+      <h3>请求格式：multipart/form-data（不要手动设置 Content-Type）</h3>
+      <table>
+        <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+        <tr><td><code>files</code></td><td>File[]</td><td>文件列表，支持多选</td></tr>
+        <tr><td><code>kb_id</code></td><td>number</td><td>目标知识库 ID</td></tr>
+      </table>
+
+      <h3>响应 data</h3>
+      <pre>{ <span class="key">"task_id"</span>: <span class="str">"uuid-xxx"</span>, <span class="key">"file_count"</span>: <span class="num">3</span>, <span class="key">"msg"</span>: <span class="str">"上传成功，正在处理中"</span> }</pre>
+
+      <h3>前端替换代码（替换 processFiles 函数）</h3>
+      <pre><span class="kw">async function</span> <span class="key">processFiles</span>(files) {
+  <span class="kw">if</span> (!files.length) <span class="kw">return</span>;
+  toast(<span class="str">'📤'</span>, `正在上传 ${files.length} 个文件...`);
+
+  <span class="kw">const</span> fd = <span class="kw">new</span> FormData();
+  files.forEach(f => fd.append(<span class="str">'files'</span>, f));
+  fd.append(<span class="str">'kb_id'</span>, currentKbId ?? <span class="num">1</span>);  <span class="comment">// 当前知识库 ID</span>
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> resp = <span class="kw">await</span> fetch(<span class="str">'/api/documents/upload'</span>, { method: <span class="str">'POST'</span>, body: fd });
+    <span class="kw">const</span> data = <span class="kw">await</span> resp.json();
+    <span class="kw">if</span> (data.code !== <span class="num">0</span>) { toast(<span class="str">'❌'</span>, data.msg); <span class="kw">return</span>; }
+
+    <span class="kw">const</span> taskId = data.data.task_id;
+    pollTask(taskId);           <span class="comment">// 轮询进度</span>
+  } <span class="kw">catch</span>(e) { toast(<span class="str">'❌'</span>, <span class="str">'上传失败'</span>); }
+}
+
+<span class="kw">function</span> <span class="key">pollTask</span>(taskId) {
+  <span class="kw">const</span> timer = setInterval(<span class="kw">async</span> () => {
+    <span class="kw">const</span> resp = <span class="kw">await</span> fetch(`/api/documents/tasks/${taskId}`);
+    <span class="kw">const</span> data = (<span class="kw">await</span> resp.json()).data;
+    <span class="comment">// updateProgress(data.progress);  // 可以更新进度条</span>
+    <span class="kw">if</span> (data.status === <span class="str">'success'</span>) {
+      clearInterval(timer);
+      toast(<span class="str">'✅'</span>, <span class="str">'文档处理完成，已加入知识库'</span>);
+      loadDocuments();            <span class="comment">// 刷新文件列表</span>
+    } <span class="kw">else if</span> (data.status === <span class="str">'failure'</span>) {
+      clearInterval(timer);
+      toast(<span class="str">'❌'</span>, <span class="str">'处理失败：'</span> + data.msg);
+    }
+  }, <span class="num">2000</span>);   <span class="comment">// 每 2 秒查一次</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- 文档列表 -->
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="api-path">/api/documents?kb_id={id}</span>
+      <span class="api-desc">获取知识库下的文档列表</span>
+    </div>
+    <div class="api-body">
+      <h3>响应 data（数组）</h3>
+      <pre>[{
+  <span class="key">"id"</span>: <span class="num">1</span>,
+  <span class="key">"kb_id"</span>: <span class="num">1</span>,
+  <span class="key">"name"</span>: <span class="str">"产品说明书.pdf"</span>,
+  <span class="key">"file_type"</span>: <span class="str">"pdf"</span>,       <span class="comment">// pdf | docx | txt | md</span>
+  <span class="key">"file_size"</span>: <span class="num">2500000</span>,     <span class="comment">// 字节数</span>
+  <span class="key">"chunk_count"</span>: <span class="num">142</span>,       <span class="comment">// 切片数量</span>
+  <span class="key">"status"</span>: <span class="str">"ready"</span>,        <span class="comment">// pending | processing | ready | error</span>
+  <span class="key">"created_at"</span>: <span class="str">"2025-04-28T10:00:00"</span>
+}]</pre>
+      <h3>前端替换代码（替换 renderFiles 调用处）</h3>
+      <pre><span class="kw">async function</span> <span class="key">loadDocuments</span>() {
+  <span class="kw">const</span> resp = <span class="kw">await</span> fetch(`/api/documents?kb_id=${currentKbId ?? <span class="num">1</span>}`);
+  <span class="kw">const</span> data = (<span class="kw">await</span> resp.json()).data;
+  renderFiles(data);   <span class="comment">// 直接传给现有的 renderFiles()</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- 任务进度 -->
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="api-path">/api/documents/tasks/{task_id}</span>
+      <span class="api-desc">查询文档处理任务进度</span>
+    </div>
+    <div class="api-body">
+      <h3>响应 data</h3>
+      <pre>{ <span class="key">"task_id"</span>: <span class="str">"uuid-xxx"</span>, <span class="key">"status"</span>: <span class="str">"success"</span>, <span class="key">"progress"</span>: <span class="num">100</span>, <span class="key">"msg"</span>: <span class="str">"全部处理完成"</span> }
+<span class="comment">// status: pending | started | success | failure</span></pre>
+    </div>
+  </div>
+
+  <!-- 删除文档 -->
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method DELETE">DELETE</span>
+      <span class="api-path">/api/documents/{doc_id}?kb_id={id}</span>
+      <span class="api-desc">删除文档（同时清除向量）</span>
+    </div>
+    <div class="api-body">
+      <pre><span class="kw">await</span> fetch(`/api/documents/${docId}?kb_id=${kbId}`, { method: <span class="str">'DELETE'</span> });</pre>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════ 知识库管理 ═══════════════════════════════════ -->
+  <h2 id="kb">🗂️ 知识库管理接口</h2>
+
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="api-path">/api/knowledge-bases</span>
+      <span class="api-desc">获取所有知识库列表</span>
+    </div>
+    <div class="api-body open">
+      <h3>响应 data</h3>
+      <pre>[{ <span class="key">"id"</span>:<span class="num">1</span>, <span class="key">"name"</span>:<span class="str">"产品文档"</span>, <span class="key">"desc"</span>:<span class="str">"..."</span>, <span class="key">"color"</span>:<span class="str">"green"</span>, <span class="key">"doc_count"</span>:<span class="num">4</span> }]</pre>
+      <h3>前端替换代码（在 init() 函数里加）</h3>
+      <pre><span class="kw">async function</span> <span class="key">loadKbList</span>() {
+  <span class="kw">const</span> resp = <span class="kw">await</span> fetch(<span class="str">'/api/knowledge-bases'</span>);
+  <span class="kw">const</span> kbs  = (<span class="kw">await</span> resp.json()).data;
+  <span class="kw">const</span> list = document.querySelector(<span class="str">'.kb-list'</span>);
+  list.innerHTML = kbs.map(kb => `
+    &lt;div class="kb-list-item" data-id="${kb.id}" onclick="selectKb(${kb.id},'${kb.name}')"&gt;
+      &lt;span class="kb-dot ${kb.color}"&gt;&lt;/span&gt;${kb.name}
+    &lt;/div&gt;
+  `).join(<span class="str">''</span>);
+}
+
+<span class="kw">function</span> <span class="key">selectKb</span>(id, name) {
+  currentKbId = id;   <span class="comment">// 更新全局变量</span>
+  S.kb = name;
+  <span class="comment">// 更新 UI 高亮、顶栏显示等...</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="api-path">/api/knowledge-bases</span>
+      <span class="api-desc">创建知识库</span>
+    </div>
+    <div class="api-body">
+      <pre><span class="comment">// 请求体</span>
+{ <span class="key">"name"</span>: <span class="str">"新知识库"</span>, <span class="key">"desc"</span>: <span class="str">"描述"</span>, <span class="key">"color"</span>: <span class="str">"blue"</span> }
+<span class="comment">// color 选项: green | blue | amber | purple</span></pre>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════ 系统配置 ═══════════════════════════════════ -->
+  <h2 id="config">⚙️ 系统配置接口</h2>
+
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="api-path">/api/config</span>
+      <span class="api-desc">读取当前配置（用于初始化设置页）</span>
+    </div>
+    <div class="api-body open">
+      <h3>响应 data</h3>
+      <pre>{
+  <span class="key">"ai_mode"</span>:           <span class="str">"local"</span>,       <span class="comment">// "local" | "api"</span>
+  <span class="key">"ollama_base_url"</span>:   <span class="str">"http://localhost:11434"</span>,
+  <span class="key">"local_chat_model"</span>:  <span class="str">"qwen2.5:7b"</span>,
+  <span class="key">"local_embed_model"</span>: <span class="str">"nomic-embed-text"</span>,
+  <span class="key">"api_provider"</span>:      <span class="str">"openai"</span>,
+  <span class="key">"api_model"</span>:         <span class="str">"gpt-4o"</span>,
+  <span class="key">"chunk_size"</span>:        <span class="num">512</span>,
+  <span class="key">"chunk_overlap"</span>:     <span class="num">50</span>,
+  <span class="key">"top_k"</span>:             <span class="num">5</span>
+}</pre>
+      <h3>前端替换代码（替换 init() 里的注释）</h3>
+      <pre><span class="kw">fetch</span>(<span class="str">'/api/config'</span>).then(r => r.json()).then(resp => {
+  <span class="kw">const</span> cfg = resp.data;
+  setMode(cfg.ai_mode);   <span class="comment">// 调用已有的 setMode() 函数</span>
+  document.getElementById(<span class="str">'cfg-ollama-url'</span>).value     = cfg.ollama_base_url;
+  document.getElementById(<span class="str">'cfg-local-chat'</span>).value    = cfg.local_chat_model;
+  document.getElementById(<span class="str">'cfg-local-embed'</span>).value   = cfg.local_embed_model;
+  document.getElementById(<span class="str">'cfg-provider'</span>).value      = cfg.api_provider;
+  updateModels(cfg.api_provider);   <span class="comment">// 更新模型下拉列表</span>
+  S.model = cfg.ai_mode === <span class="str">'local'</span> ? cfg.local_chat_model : cfg.api_model;
+  document.getElementById(<span class="str">'tb-model-name'</span>).textContent = S.model;
+});</pre>
+    </div>
+  </div>
+
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="api-path">/api/config</span>
+      <span class="api-desc">保存配置</span>
+    </div>
+    <div class="api-body">
+      <h3>前端替换代码（替换 saveConfig() 函数）</h3>
+      <pre><span class="kw">async function</span> <span class="key">saveConfig</span>() {
+  <span class="kw">const</span> body = {
+    ai_mode:           S.aiMode,
+    ollama_base_url:   document.getElementById(<span class="str">'cfg-ollama-url'</span>).value,
+    local_chat_model:  document.getElementById(<span class="str">'cfg-local-chat'</span>).value,
+    local_embed_model: document.getElementById(<span class="str">'cfg-local-embed'</span>).value,
+    api_provider:      document.getElementById(<span class="str">'cfg-provider'</span>).value,
+    api_key:           document.getElementById(<span class="str">'cfg-api-key'</span>).value || undefined,
+    api_model:         document.getElementById(<span class="str">'cfg-api-model'</span>).value,
+  };
+  <span class="kw">const</span> resp = <span class="kw">await</span> fetch(<span class="str">'/api/config'</span>, {
+    method: <span class="str">'POST'</span>,
+    headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+    body: JSON.stringify(body)
+  });
+  <span class="kw">const</span> data = <span class="kw">await</span> resp.json();
+  toast(data.code === <span class="num">0</span> ? <span class="str">'✅'</span> : <span class="str">'❌'</span>, data.msg);
+}</pre>
+    </div>
+  </div>
+
+  <div class="api-card">
+    <div class="api-head" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="api-path">/api/config/test</span>
+      <span class="api-desc">测试模型连接</span>
+    </div>
+    <div class="api-body">
+      <pre><span class="comment">// 响应（成功）</span>
+{ <span class="key">"code"</span>: <span class="num">0</span>, <span class="key">"data"</span>: { <span class="key">"ok"</span>: <span class="kw">true</span>, <span class="key">"reply"</span>: <span class="str">"OK"</span> } }
+<span class="comment">// 响应（失败）</span>
+{ <span class="key">"code"</span>: <span class="num">1</span>, <span class="key">"data"</span>: { <span class="key">"ok"</span>: <span class="kw">false</span>, <span class="key">"msg"</span>: <span class="str">"Connection refused"</span> } }</pre>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════ 前端改造指南 ═══════════════════════════════════ -->
+  <h2 id="frontend-guide">🛠️ 前端改造总步骤</h2>
+  <div class="info">按顺序来，每完成一步测试一次，不要一次性改太多。</div>
+
+  <table>
+    <tr><th>#</th><th>步骤</th><th>找到位置</th><th>替换成</th></tr>
+    <tr><td>1</td><td>启动后端</td><td>—</td><td><code>uvicorn main:app --reload</code>，确认 <code>/docs</code> 可访问</td></tr>
+    <tr><td>2</td><td>初始化配置</td><td><code>init()</code> 函数底部注释</td><td>调用 <code>GET /api/config</code></td></tr>
+    <tr><td>3</td><td>加载知识库列表</td><td><code>init()</code> 函数，<code>.kb-list</code></td><td>调用 <code>GET /api/knowledge-bases</code></td></tr>
+    <tr><td>4</td><td>加载文档列表</td><td><code>renderFiles(FILES)</code></td><td>改为调用 <code>GET /api/documents?kb_id=1</code></td></tr>
+    <tr><td>5</td><td>文件上传</td><td><code>processFiles(files)</code> 函数</td><td>构建 FormData 调 <code>POST /api/documents/upload</code></td></tr>
+    <tr><td>6</td><td>流式对话</td><td><code>mockReply(txt)</code> 函数</td><td>替换成 SSE fetch 版本（见上方代码）</td></tr>
+    <tr><td>7</td><td>保存配置</td><td><code>saveConfig()</code> 函数</td><td>调用 <code>POST /api/config</code></td></tr>
+  </table>
+
+  <!-- ═══════════════════════════════════ 错误处理 ═══════════════════════════════════ -->
+  <h2 id="error">🔴 常见错误 &amp; 排查</h2>
+  <table>
+    <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+    <tr><td>fetch 报 CORS 错误</td><td>后端没加前端地址到白名单</td><td>在 <code>main.py</code> 的 <code>allow_origins</code> 加上你的前端地址</td></tr>
+    <tr><td>SSE 没有输出</td><td>Nginx 缓冲了流式响应</td><td>后端已设置 <code>X-Accel-Buffering: no</code>，检查 Nginx 配置</td></tr>
+    <tr><td>Ollama 连接失败</td><td>Ollama 服务没启动 / 模型没拉取</td><td>运行 <code>ollama serve</code> 和 <code>ollama pull qwen2.5:7b</code></td></tr>
+    <tr><td>向量化很慢</td><td>第一次调用要加载模型权重</td><td>正常，后续会快很多；或换更小的 embedding 模型</td></tr>
+    <tr><td>code=422 错误</td><td>请求体字段类型/格式不对</td><td>对照 <code>/docs</code> 里的 Schema 检查字段</td></tr>
+    <tr><td>API Key 失效</td><td>Key 没写入 .env</td><td>运行 <code>cp .env.example .env</code>，填写 Key 后重启后端</td></tr>
+  </table>
+
+  <h2 id="sse-guide">📡 健康检查</h2>
+  <pre><span class="comment"># 验证后端是否正常运行</span>
+curl http://localhost:8000/api/health
+
+<span class="comment"># 测试非流式对话（确认 LLM 连通）</span>
+curl -X POST http://localhost:8000/api/config/test
+
+<span class="comment"># 完整流式测试</span>
+curl -X POST http://localhost:8000/api/chat/stream \
+  -H "Content-Type: application/json" \
+  -d '{"message":"你好","kb_id":null,"history":[]}'</pre>
+
+</main>
+
+<script>
+function toggle(head) {
+  const body = head.nextElementSibling;
+  body.classList.toggle('open');
+}
+// 高亮当前导航
+const links = document.querySelectorAll('a.nav-a');
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY + 80;
+  links.forEach(a => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t && t.offsetTop <= sy) {
+      links.forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+</script>
+</body>
+</html>
